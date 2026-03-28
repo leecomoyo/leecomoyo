@@ -1,0 +1,429 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Leé como yo - Simulador de Dislexia</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Lexend:wght@300;400;700&family=Montserrat:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-color: #f8fafc;
+            --text-main: #0f172a;
+            --user-blue: #003F5D; 
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            font-family: 'Lexend', sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            overflow-x: hidden;
+        }
+
+        /* Efecto de movimiento de las letras */
+        .dyslexic-text span {
+            display: inline-block;
+            transition: transform 0.25s ease-in-out, opacity 0.2s;
+            min-width: 0.2em;
+            will-change: transform;
+        }
+
+        .simulation-container {
+            background: #ffffff;
+            border-radius: 1.25rem;
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.05);
+            min-height: 300px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        .btn-level {
+            transition: all 0.2s ease-in-out;
+        }
+
+        .btn-level.active {
+            background-color: var(--user-blue); 
+            color: #ffffff;
+            box-shadow: 0 4px 12px rgba(0, 63, 93, 0.3);
+        }
+
+        /* Estilo del slider */
+        input[type=range]::-webkit-slider-thumb {
+            appearance: none;
+            height: 1.25rem;
+            width: 1.25rem;
+            border-radius: 50%;
+            background: var(--user-blue);
+            cursor: pointer;
+            border: 2px solid #ffffff;
+        }
+        
+        input[type=range] {
+            height: 6px;
+            background: #d1d5db;
+            border-radius: 5px;
+            outline: none;
+        }
+
+        .highlight-phrase {
+            border-left: 3px solid var(--user-blue);
+            background: rgba(0, 63, 93, 0.03);
+        }
+
+        .resource-btn {
+            background: white;
+            border: 1px solid #e2e8f0;
+            border-radius: 0.75rem;
+            padding: 1rem;
+            transition: all 0.2s ease;
+            text-align: left;
+            display: flex;
+            flex-direction: column;
+            height: 100%;
+        }
+
+        .resource-btn:hover {
+            border-color: var(--user-blue);
+            box-shadow: 0 4px 12px rgba(0, 63, 93, 0.08);
+            transform: translateY(-2px);
+        }
+
+        .resource-icon {
+            font-size: 1.5rem;
+            margin-bottom: 0.5rem;
+        }
+
+        /* Nav styling */
+        .top-nav {
+            background-color: #E9EAF2;
+            padding: 1.25rem 2rem;
+        }
+    </style>
+</head>
+<body class="bg-slate-50">
+
+    <nav class="top-nav flex flex-col md:flex-row items-center justify-between gap-4">
+        <div class="text-[#4148D1] font-black text-2xl tracking-tighter uppercase">
+            LEÉ COMO YO
+        </div>
+        <div class="flex flex-wrap justify-center gap-6 md:gap-10">
+            <a href="#simulador" class="text-[#64748B] font-bold text-sm tracking-widest hover:text-[#003F5D] transition-colors uppercase">Simulador</a>
+            <a href="#guia" class="text-[#64748B] font-bold text-sm tracking-widest hover:text-[#003F5D] transition-colors uppercase">Guía de apoyo</a>
+            <a href="#recursos" class="text-[#64748B] font-bold text-sm tracking-widest hover:text-[#003F5D] transition-colors uppercase">Recursos</a>
+            <a href="#referencias" class="text-[#64748B] font-bold text-sm tracking-widest hover:text-[#003F5D] transition-colors uppercase">Referencias</a>
+        </div>
+    </nav>
+
+    <header class="bg-[#003F5D] text-white py-20 px-6 text-center shadow-lg">
+        <div class="max-w-4xl mx-auto">
+            <h1 class="text-5xl md:text-6xl font-bold mb-6 tracking-tight">Leé como yo</h1>
+            <p class="text-xl md:text-2xl text-slate-200 italic font-light leading-relaxed max-w-3xl mx-auto">
+                Ponete en el lugar de quien lee diferente, y descubrí cómo una pequeña adecuación puede transformar esa experiencia y potenciar la inclusión.
+            </p>
+        </div>
+    </header>
+
+    <main class="max-w-5xl mx-auto px-6 py-12">
+        
+        <section id="simulador" class="mb-20 scroll-mt-10">
+            <div class="flex flex-col md:flex-row justify-between items-start md:items-center mb-8 gap-6">
+                <div>
+                    <h2 class="text-3xl font-bold text-slate-900 tracking-tight">El Simulador</h2>
+                    <p class="text-slate-500 mt-1">Viví la experiencia de lectura en primera persona.</p>
+                </div>
+                <div class="flex flex-wrap gap-2" id="level-selector">
+                    <button onclick="changeLevel('basic')" class="btn-level px-5 py-2 rounded-lg bg-white border border-slate-200 text-sm font-bold hover:bg-slate-50 active" id="btn-basic">Iniciación</button>
+                    <button onclick="changeLevel('medium')" class="btn-level px-5 py-2 rounded-lg bg-white border border-slate-200 text-sm font-bold hover:bg-slate-50" id="btn-medium">Medio</button>
+                    <button onclick="changeLevel('advanced')" class="btn-level px-5 py-2 rounded-lg bg-white border border-slate-200 text-sm font-bold hover:bg-slate-50" id="btn-advanced">Avanzado</button>
+                </div>
+            </div>
+
+            <div class="simulation-container p-10 md:p-14 mb-6 relative overflow-hidden border border-slate-200">
+                <div id="target-text" class="dyslexic-text text-2xl md:text-4xl leading-snug text-slate-800 font-medium tracking-wide">
+                </div>
+                
+                <div class="mt-8 p-4 highlight-phrase italic text-[#003F5D] opacity-80 font-light text-base md:text-lg tracking-wide rounded-r-lg">
+                    "Leer no debería depender de un sistema estándar, sino de la libertad de aprender de forma distinta."
+                </div>
+
+                <div class="mt-12 flex flex-col md:flex-row md:items-center justify-between gap-8 border-t border-slate-100 pt-8">
+                    <div class="flex items-center gap-6">
+                        <label for="intensity" class="text-xs font-black text-slate-400 uppercase tracking-widest">Nivel de dificultad</label>
+                        <input type="range" id="intensity" min="0" max="100" value="50" class="w-40 md:w-56 appearance-none cursor-pointer">
+                    </div>
+                    <button id="refresh-btn" onclick="refreshText()" class="flex items-center gap-3 bg-[#003F5D] text-white px-6 py-3 rounded-xl font-bold hover:opacity-90 transition-all transform active:scale-95 shadow-lg">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+                        </svg>
+                        Cambiar frase
+                    </button>
+                </div>
+            </div>
+            
+            <p class="text-xs text-slate-500 italic flex items-center gap-2">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 text-slate-400" viewBox="0 0 20 20" fill="currentColor">
+                    <path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2v-3a1 1 0 00-1-1H9z" clip-rule="evenodd" />
+                </svg>
+                Esta herramienta recrea artísticamente la fatiga visual. La dislexia es única en cada persona.
+            </p>
+        </section>
+
+        <section id="guia" class="bg-white rounded-3xl p-10 md:p-16 shadow-sm border border-slate-200 mb-20 scroll-mt-10">
+            <h2 class="text-4xl font-extrabold text-slate-900 mb-8 tracking-tight">¿Qué sucede al leer?</h2>
+            <div class="prose text-slate-700 max-w-none text-lg">
+                <p class="text-xl text-slate-900 font-medium border-l-4 border-[#003F5D] pl-6 py-2 mb-10">
+                    La dislexia no es un déficit intelectual ni visual, sino una diferencia en la manera en que el cerebro procesa los sonidos de las palabras.
+                </p>
+                
+                <div class="grid md:grid-cols-2 gap-10 my-12">
+                    <div class="bg-slate-50 p-8 rounded-2xl border border-slate-200">
+                        <h3 class="font-bold text-slate-900 text-xl mb-4 text-slate-900">Dificultades comunes</h3>
+                        <ul class="space-y-4 text-slate-600">
+                            <li><strong>Inversión:</strong> Confusión de letras similares ($b/d$, $p/q$).</li>
+                            <li><strong>Transposición:</strong> Alterar el orden (sol por los).</li>
+                            <li><strong>Inestabilidad:</strong> Vibración visual de letras.</li>
+                            <li><strong>Carga Cognitiva:</strong> Agotamiento mental por el esfuerzo.</li>
+                        </ul>
+                    </div>
+                    <div class="bg-slate-50 p-8 rounded-2xl border border-slate-200">
+                        <h3 class="font-bold text-slate-900 text-xl mb-4 text-slate-900">Por qué es clave el apoyo</h3>
+                        <p class="mb-4 text-slate-600">Entender a tiempo qué está pasando ayuda a sacar lo mejor de cada niña o niño, y no mirar siempre el error.</p>
+                        <p class="text-slate-600">Con cambios simples, como cambiar la tipografía o el espacio entre líneas, leer deja de ser un obstáculo y cada uno puede mostrar todo lo que es capaz de hacer.</p>
+                    </div>
+                </div>
+                
+                <div class="bg-[#003F5D] text-white p-10 rounded-2xl mt-12 shadow-xl text-center md:text-left">
+                    <p class="text-xl font-medium leading-relaxed italic text-slate-100">
+                        El objetivo es que tomemos conciencia: con algunos cambios y adecuaciones en la forma, garantizamos mejoras significativas, pero sobre todo tener una mirada diferente sobre la persona. <br><br>
+                        Cuando las necesidades son diferentes, la igualdad es una injusticia.
+                    </p>
+                </div>
+            </div>
+        </section>
+
+        <section id="recursos" class="mb-20 scroll-mt-10">
+            <div class="text-center mb-12">
+                <h2 class="text-3xl font-bold text-slate-900 mb-4 tracking-tight">Recursos y Herramientas para la Inclusión</h2>
+                <p class="text-slate-600 max-w-2xl mx-auto">
+                    Si el simulador te ayudó a comprender el esfuerzo lector, estas herramientas están diseñadas para nivelar el campo de juego y potenciar la autonomía.
+                </p>
+            </div>
+
+            <div class="mb-12">
+                <h3 class="text-sm font-black text-slate-400 uppercase tracking-[0.2em] mb-6 flex items-center gap-2">
+                    <span class="w-8 h-px bg-slate-200"></span> Bases Fundamentales
+                </h3>
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                    <button class="resource-btn">
+                        <span class="resource-icon">🔍</span>
+                        <span class="font-bold text-[#003F5D] mb-1">Dytective</span>
+                        <span class="text-xs text-slate-500 leading-relaxed">IA para la detección precoz y entrenamiento de la lectoescritura.</span>
+                    </button>
+                    <button class="resource-btn">
+                        <span class="resource-icon">🅰️</span>
+                        <span class="font-bold text-[#003F5D] mb-1">OpenDyslexic</span>
+                        <span class="text-xs text-slate-500 leading-relaxed">Tipografía diseñada con bases pesadas para evitar rotaciones mentales.</span>
+                    </button>
+                    <button class="resource-btn">
+                        <span class="resource-icon">📖</span>
+                        <span class="font-bold text-[#003F5D] mb-1">Lectura Inmersiva</span>
+                        <span class="text-xs text-slate-500 leading-relaxed">Sistemas que resaltan palabras y ofrecen seguimiento visual activo.</span>
+                    </button>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+                <div class="space-y-4">
+                    <h4 class="text-lg font-bold text-slate-800 flex items-center gap-2">🎧 Lectura Asistida</h4>
+                    <div class="grid grid-cols-1 gap-3">
+                        <button class="resource-btn">
+                            <span class="font-bold text-[#003F5D] text-sm">NaturalReader</span>
+                            <span class="text-[11px] text-slate-500 leading-tight mt-1">Sube PDFs y escúchalos con voces humanas.</span>
+                        </button>
+                        <button class="resource-btn">
+                            <span class="font-bold text-[#003F5D] text-sm">Read Aloud</span>
+                            <span class="text-[11px] text-slate-500 leading-tight mt-1">Extensión para leer cualquier web con un solo clic.</span>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="space-y-4">
+                    <h4 class="text-lg font-bold text-slate-800 flex items-center gap-2">✍️ Apoyo a la Escritura</h4>
+                    <div class="grid grid-cols-1 gap-3">
+                        <button class="resource-btn">
+                            <span class="font-bold text-[#003F5D] text-sm">LanguageTool</span>
+                            <span class="text-[11px] text-slate-500 leading-tight mt-1">Corrector avanzado que explica el porqué del error.</span>
+                        </button>
+                        <button class="resource-btn">
+                            <span class="font-bold text-[#003F5D] text-sm">SpanishChecker</span>
+                            <span class="text-[11px] text-slate-500 leading-tight mt-1">Pedagogía aplicada a la corrección gramatical.</span>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="space-y-4">
+                    <h4 class="text-lg font-bold text-slate-800 flex items-center gap-2">📅 Planificación</h4>
+                    <div class="grid grid-cols-1 gap-3">
+                        <button class="resource-btn">
+                            <span class="font-bold text-[#003F5D] text-sm">Agendas ARASAAC</span>
+                            <span class="text-[11px] text-slate-500 leading-tight mt-1">Pictogramas para organizar rutinas visuales.</span>
+                        </button>
+                        <button class="resource-btn">
+                            <span class="font-bold text-[#003F5D] text-sm">Dictado de Google</span>
+                            <span class="text-[11px] text-slate-500 leading-tight mt-1">Escribe hablando y evita la frustración del teclado.</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer id="referencias" class="bg-[#003F5D] text-slate-300 py-16 px-6 text-center">
+        <div class="max-w-2xl mx-auto">
+            <h3 class="text-white text-3xl font-bold mb-4 tracking-tighter">Leé como yo</h3>
+            <p class="text-slate-200 text-sm leading-relaxed max-w-lg mx-auto">Diseñado para pensar y construir un mundo educativo más inclusivo.</p>
+        </div>
+    </footer>
+
+    <script>
+        const texts = {
+            basic: [
+                "Pepe pide permiso para pisar el parque.",
+                "En el kiosko del museo Pato le pone sal al pancho. Pepe abre la más la persiana de la ventana porque la palmera le da sombra a la tarde"
+            ],
+            medium: [
+                "A veces las letras parecen bailar un vals secreto mientras intentamos leer en voz alta... o quieren irse por la carretera",
+                "Es difícil cuando el sol se confunde con los reflejos y las palabras parecen saltar por todo el papel.",
+                "El camino parece borrarse cuando las nubes tapan el sol y los pasos se pierden entre los pinos."
+            ],
+            advanced: [
+                "Las investigaciones de Luz Rello demuestran que el uso de tipografías con mayor peso en la base reduce significativamente el tiempo de fijación ocular. Es importante que las instituciones ayuden a sus docentes a usar estas herramientas."
+            ]
+        };
+
+        let currentLevel = 'basic';
+        let textIndex = 0;
+        let intensity = 50;
+        const targetElement = document.getElementById('target-text');
+
+        function initSimulation() {
+            const rawText = texts[currentLevel][textIndex];
+            targetElement.innerHTML = '';
+            rawText.split('').forEach(char => {
+                const span = document.createElement('span');
+                span.innerText = char === ' ' ? '\u00A0' : char;
+                targetElement.appendChild(span);
+            });
+        }
+
+        function changeLevel(level) {
+            currentLevel = level;
+            textIndex = 0;
+            document.querySelectorAll('.btn-level').forEach(btn => btn.classList.remove('active'));
+            document.getElementById('btn-' + level).classList.add('active');
+            initSimulation();
+        }
+
+        function refreshText() {
+            textIndex = (textIndex + 1) % texts[currentLevel].length;
+            initSimulation();
+        }
+
+        function animate() {
+            const spans = Array.from(targetElement.querySelectorAll('span'));
+            const chance = intensity / 250; 
+            const originalString = texts[currentLevel][textIndex];
+
+            spans.forEach((span, i) => {
+                const originalChar = originalString[i]?.toLowerCase();
+                if (!originalChar || span.innerText === '\u00A0') return;
+
+                if (Math.random() < chance) {
+                    if (currentLevel === 'basic' && textIndex === 1) {
+                        if (i === 20 && originalChar === 's') { span.innerText = 'e'; return; }
+                        if (i === 21 && originalChar === 'e') { span.innerText = 's'; return; }
+                        if (i === 24 && originalChar === 'p') { span.innerText = 'q'; return; }
+                        if (i === 38 && originalChar === 'a') { span.innerText = 'l'; return; }
+                        if (i === 39 && originalChar === 'l') { span.innerText = 'a'; return; }
+                        if (i === 46 && originalChar === 'n') { span.style.opacity = '0'; return; }
+                        if (i === 73 && originalChar === 'e') { span.innerText = 'r'; return; }
+                        if (i === 74 && originalChar === 'r') { span.innerText = 'e'; return; }
+                        if (i === 77 && originalChar === 'a') { span.style.opacity = '0'; return; }
+                        if (i === 106 && originalChar === 'a') { span.innerText = 'l'; return; }
+                        if (i === 107 && originalChar === 'l') { span.innerText = 'a'; return; }
+                    }
+
+                    if (currentLevel === 'medium' && textIndex === 0) {
+                        const remainingChars = originalString.length - i;
+                        if (remainingChars === 4 || remainingChars === 3) {
+                            if (originalChar === 't' || originalChar === 'e') {
+                                span.style.opacity = '0'; return;
+                            }
+                        }
+                    }
+
+                    if (currentLevel === 'advanced') {
+                        const subText = originalString.substring(i).toLowerCase();
+                        if (subText.startsWith("stitu")) {
+                            if (originalChar === 's' || originalChar === 't' || originalChar === 'i') {
+                                span.style.opacity = '0'; return;
+                            }
+                        }
+                        if (originalString.substring(i-2, i+2).toLowerCase().includes("docentes")) {
+                            const wordStart = originalString.toLowerCase().indexOf("docentes");
+                            if (i === wordStart + 2 || i === wordStart + 3) {
+                                span.style.opacity = '0'; return;
+                            }
+                        }
+                        if (originalString.substring(i-5, i+5).toLowerCase().includes("herramientas")) {
+                            const wordStart = originalString.toLowerCase().indexOf("herramientas");
+                            if (i === wordStart + 7 || i === wordStart + 8) {
+                                span.style.opacity = '0'; return;
+                            }
+                        }
+                    }
+
+                    let char = span.innerText.toLowerCase();
+                    let newChar = char;
+                    if (char === 'b') newChar = 'd';
+                    else if (char === 'd') newChar = 'b';
+                    else if (char === 'p') newChar = 'q';
+                    else if (char === 'q') newChar = 'p';
+                    else if (char === 'n') newChar = 'u';
+                    else if (char === 'u') newChar = 'n';
+                    else if (char === 'm') newChar = 'n';
+                    if (newChar !== char) { span.innerText = newChar; }
+
+                    const rot = (Math.random() - 0.5) * (intensity / 3.5);
+                    const ty = (Math.random() - 0.5) * (intensity / 7);
+                    const tx = (Math.random() - 0.5) * (intensity / 10);
+                    span.style.transform = `rotate(${rot}deg) translateY(${ty}px) translateX(${tx}px)`;
+                } else {
+                    if (Math.random() < 0.2) {
+                        span.style.transform = 'none';
+                        span.style.opacity = '1';
+                        if (originalString[i]) {
+                             span.innerText = originalString[i] === ' ' ? '\u00A0' : originalString[i];
+                        }
+                    }
+                }
+            });
+            setTimeout(() => requestAnimationFrame(animate), 450);
+        }
+
+        document.getElementById('intensity').addEventListener('input', (e) => {
+            intensity = e.target.value;
+        });
+
+        window.onload = () => {
+            initSimulation();
+            animate();
+        };
+    </script>
+</body>
+</html>
